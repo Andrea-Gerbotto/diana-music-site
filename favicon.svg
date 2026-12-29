@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="12" fill="#FFFFFF"/>
+  <!-- D disegnata come tracciato: uguale su ogni computer, senza dipendere dai font -->
+  <path fill="#1A1A1A" fill-rule="evenodd" d="M15 10h16c13.800 0 22 8.600 22 22s-8.200 22-22 22H15zM26 20v24h5c7 0 11-4.400 11-12s-4-12-11-12z"/>
+</svg>
