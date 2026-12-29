@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Il negozio ufficiale di Diana: magliette, felpe, vinili, poster e cappellini.">
+  <title>Merchandising — DIANA</title>
+  <style>
+    :root {
+      --bianco: #FFFFFF;
+      --nero: #1A1A1A;
+      --blu: #3B82F6;
+      --grigio: #EEEEEE;
+      --linea: rgba(26, 26, 26, 0.12);
+      --nav-h: 64px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bianco);
+      color: var(--nero);
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    body.carrello-aperto { overflow: hidden; }
+
+    a { color: inherit; text-decoration: none; }
+    button, select { font: inherit; color: inherit; }
+
+    :focus-visible { outline: 3px solid var(--blu); outline-offset: 3px; }
+
+    /* Navigazione fissa */
+    header {
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 10;
+      height: var(--nav-h);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 56px;
+      background: var(--bianco);
+      border-bottom: 1px solid var(--linea);
+    }
+
+    nav ul {
+      display: flex;
+      align-items: center;
+      gap: clamp(16px, 5vw, 56px);
+      list-style: none;
+    }
+
+    nav a {
+      display: block;
+      padding: 10px 0;
+      font-size: clamp(0.7rem, 2.8vw, 0.85rem);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    nav a:hover, nav a[aria-current="page"] { color: var(--blu); }
+
+    .apri-carrello {
+      position: absolute;
+      right: 12px;
+      top: 10px;
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .apri-carrello svg {
+      width: 24px;
+      height: 24px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .badge {
+      position: absolute;
+      top: 2px;
+      right: 0;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 10px;
+      background: var(--blu);
+      color: var(--bianco);
+      font-size: 0.75rem;
+      font-weight: 700;
+      line-height: 20px;
+      text-align: center;
+    }
+
+    [hidden] { display: none !important; }
+
+    /* Griglia prodotti */
+    main {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: calc(var(--nav-h) + 56px) 24px 96px;
+    }
+
+    h1 {
+      margin-bottom: 48px;
+      font-size: clamp(1.5rem, 8vw, 4rem); /* la parola è lunga: deve stare anche su 320px */
+      font-weight: 900;
+      line-height: 1.1;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .griglia {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 56px 32px;
+      list-style: none;
+    }
+
+    .prodotto {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .immagine {
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      background: var(--grigio);
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .prodotto h2 { font-size: 1.25rem; line-height: 1.3; }
+    .prezzo { font-size: 1.15rem; }
+
+    /* Spinge taglia e pulsante in fondo, così le schede restano allineate */
+    .acquisto {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    select {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--bianco);
+      border: 2px solid var(--linea);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px 24px;
+      background: var(--blu);
+      color: var(--bianco);
+      border: 2px solid var(--blu);
+      border-radius: 999px;
+      font-size: 1.2rem; /* testo grande e grassetto: resta leggibile sul blu */
+      font-weight: 700;
+      cursor: pointer;
+      transition: box-shadow 0.2s;
+    }
+
+    .btn:hover:not(:disabled) { box-shadow: 0 8px 20px rgba(59, 130, 246, 0.35); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .acquisto .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .acquisto .btn svg {
+      width: 1em;
+      height: 1em;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .btn-secondario { background: var(--bianco); color: var(--nero); }
+
+    /* Notifica: entra dall'angolo in alto a destra, sotto la navigazione */
+    .notifica {
+      position: fixed;
+      top: calc(var(--nav-h) + 12px);
+      right: 16px;
+      z-index: 40;
+      max-width: calc(100% - 32px);
+      padding: 14px 20px;
+      border-radius: 8px;
+      background: var(--blu);
+      color: var(--bianco);
+      font-size: 1.2rem; /* grande e grassetto: resta leggibile sul blu */
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(26, 26, 26, 0.2);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateX(calc(100% + 16px));
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s;
+    }
+
+    .notifica.visibile { opacity: 1; transform: translateX(0); }
+
+    /* Schede prodotto */
+    .prodotto {
+      padding: 16px;
+      border-radius: 16px;
+      background: var(--bianco);
+      box-shadow: 0 2px 10px rgba(26, 26, 26, 0.08);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .cornice { position: relative; overflow: hidden; border-radius: 8px; }
+
+    /* Etichette sull'immagine: restano ferme mentre l'immagine si ingrandisce */
+    .etichetta {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--blu);
+      color: var(--bianco);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .etichetta-nera { background: var(--nero); }
+    .immagine { transition: transform 0.4s; }
+    .acquisto .btn { transition: background-color 0.2s, color 0.2s, box-shadow 0.2s; }
+
+    /* Solo con il mouse: sui touch "Acquista ora" resta pieno */
+    @media (hover: hover) {
+      .acquisto .btn:not(.btn-secondario) { background: var(--bianco); color: var(--blu); }
+
+      .prodotto:hover { transform: scale(1.02); box-shadow: 0 16px 40px rgba(26, 26, 26, 0.18); }
+      .prodotto:hover .immagine { transform: scale(1.05); }
+
+      /* anche il focus da tastiera riempie il pulsante */
+      .prodotto:hover .btn:not(.btn-secondario),
+      .acquisto .btn:not(.btn-secondario):focus-visible { background: var(--blu); color: var(--bianco); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .prodotto, .immagine { transition: none; }
+      .prodotto:hover, .prodotto:hover .immagine { transform: none; }
+    }
+
+    /* Anteprima rapida */
+    .anteprima { padding: 0; }
+    .cornice[role="button"] { cursor: pointer; }
+    body:has(.anteprima[open]) { overflow: hidden; }
+
+    .anteprima {
+      margin: auto;
+      width: min(880px, calc(100% - 32px));
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
+      border: 0;
+      border-radius: 16px;
+      background: var(--bianco);
+      color: var(--nero);
+      box-shadow: 0 24px 64px rgba(26, 26, 26, 0.3);
+    }
+
+    .anteprima::backdrop {
+      background: rgba(26, 26, 26, 0.35);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+    }
+
+    .anteprima-corpo {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 32px;
+      padding: 64px 32px 32px; /* in alto lo spazio per la X */
+    }
+
+    /* nella finestra il pulsante è sempre pieno */
+    .anteprima .acquisto .btn { background: var(--blu); color: var(--bianco); }
+
+    .anteprima-foto { position: relative; align-self: start; }
+    .anteprima-foto .immagine { border-radius: 8px; }
+    .anteprima-info { display: flex; flex-direction: column; gap: 16px; }
+    .anteprima-info h2 { font-size: 1.6rem; line-height: 1.2; }
+    .anteprima .chiudi { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; font-size: 2rem; }
+
+    @media (max-width: 767.98px) {
+      .anteprima-corpo { grid-template-columns: 1fr; gap: 20px; padding: 64px 20px 20px; }
+    }
+
+    /* Carrello a scorrimento */
+    .sfondo {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: rgba(26, 26, 26, 0.4);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s, visibility 0.35s;
+    }
+
+    .carrello {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      width: min(420px, 100%);
+      display: flex;
+      flex-direction: column;
+      background: var(--bianco);
+      transform: translateX(100%);
+      visibility: hidden;
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.4s;
+    }
+
+    .carrello-aperto .sfondo { opacity: 1; visibility: visible; }
+    .carrello-aperto .carrello { transform: translateX(0); visibility: visible; }
+
+    .testata, .piede { padding: 20px 24px; }
+
+    .testata {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--linea);
+    }
+
+    .testata h2 { font-size: 1.25rem; text-transform: uppercase; }
+
+    .chiudi {
+      width: 40px;
+      height: 40px;
+      background: none;
+      border: 0;
+      font-size: 1.75rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .contenuto {
+      flex: 1;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 0 24px;
+    }
+
+    .vuoto {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      padding: 48px 0;
+      text-align: center;
+    }
+
+    .vuoto svg {
+      width: 56px;
+      height: 56px;
+      fill: none;
+      stroke: var(--blu);
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .vuoto p { font-size: 1.2rem; font-weight: 700; }
+    .vuoto .btn { width: auto; }
+
+    #prodotti { scroll-margin-top: calc(var(--nav-h) + 16px); } /* non finisce sotto la navigazione */
+
+    .articoli { list-style: none; }
+
+    .articolo {
+      padding: 20px 0;
+      border-bottom: 1px solid var(--linea);
+    }
+
+    .riga {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .articolo h3 { font-size: 1rem; }
+    .taglia { font-size: 0.9rem; }
+    .riga + .riga, .taglia + .riga { margin-top: 12px; }
+
+    .quantita {
+      display: flex;
+      align-items: center;
+      border: 2px solid var(--linea);
+      border-radius: 999px;
+    }
+
+    .quantita button {
+      width: 36px;
+      height: 36px;
+      background: none;
+      border: 0;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .quantita button:disabled { opacity: 0.3; cursor: default; }
+    .quantita span { min-width: 28px; text-align: center; font-weight: 700; }
+
+    .rimuovi {
+      background: none;
+      border: 0;
+      font-size: 0.85rem;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .rimuovi:hover { color: var(--blu); }
+
+    .piede { border-top: 1px solid var(--linea); }
+    .subtotale { margin-bottom: 16px; font-size: 1.2rem; font-weight: 700; }
+    .avviso { min-height: 1.5em; margin-top: 8px; font-size: 0.85rem; text-align: center; }
+
+    .solo-lettori {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 600px) {
+      header { justify-content: flex-start; padding: 0 56px 0 12px; }
+      nav ul { gap: 10px; }
+      nav a { letter-spacing: 0.02em; }
+      .apri-carrello { right: 4px; }
+      .griglia { grid-template-columns: 1fr; }
+    }
+
+    /* Sotto i 768px il carrello è a tutto schermo e sale dal basso.
+       Il piede con "Vai alla cassa" resta fermo: scorre solo l'elenco. */
+    @media (max-width: 767.98px) {
+      .carrello { width: 100%; transform: translateY(100%); }
+      .testata { padding: 12px 12px 12px 24px; }
+      .chiudi { width: 56px; height: 56px; font-size: 2.75rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sfondo, .carrello, .notifica { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <nav aria-label="Navigazione principale">
+      <ul>
+        <li><a href="index.html#home">Home</a></li>
+        <li><a href="index.html#musica">Musica</a></li>
+        <li><a href="merch.html" aria-current="page">Merchandising</a></li>
+        <li><a href="tour.html">Tour</a></li>
+      </ul>
+    </nav>
+
+    <button type="button" class="apri-carrello" id="apri" aria-controls="carrello" aria-expanded="false" aria-label="Apri il carrello">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>
+      <span class="badge" id="badge" aria-hidden="true" hidden></span>
+    </button>
+  </header>
+
+  <main>
+    <h1>Merchandising</h1>
+
+    <ul class="griglia" id="prodotti" tabindex="-1">
+      <li class="prodotto" data-id="maglietta" data-prezzo="35" data-avviso="Maglietta Album aggiunta al carrello">
+        <div class="cornice"><div class="immagine" role="img" aria-label="Maglietta dell'album (segnaposto)">Immagine</div></div>
+        <h2>Maglietta dell’album</h2>
+        <p class="prezzo">35 $</p>
+        <p class="descrizione" hidden>Descrizione del prodotto in arrivo.</p>
+        <form class="acquisto" action="https://buy.stripe.com/test_4gM4gA4Wo40ce9u4NPeME00" target="_blank" rel="noopener">
+          <select name="client_reference_id" aria-label="Taglia: Maglietta dell'album" required>
+            <option value="">Scegli la taglia</option>
+            <option value="maglietta-S">S</option><option value="maglietta-M">M</option><option value="maglietta-L">L</option><option value="maglietta-XL">XL</option>
+          </select>
+          <button type="submit" class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Acquista ora</button>
+          <button type="submit" class="btn btn-secondario">Aggiungi al carrello</button>
+        </form>
+      </li>
+
+      <li class="prodotto" data-id="felpa" data-prezzo="65" data-avviso="Felpa Debut aggiunta al carrello">
+        <div class="cornice"><div class="immagine" role="img" aria-label="Felpa con cappuccio Debut (segnaposto)">Immagine</div><span class="etichetta">BEST SELLER</span></div>
+        <h2>Felpa con cappuccio “Debut”</h2>
+        <p class="prezzo">65 $</p>
+        <p class="descrizione" hidden>Descrizione del prodotto in arrivo.</p>
+        <form class="acquisto" action="https://buy.stripe.com/test_bJedRabkMcwI5CYa89eME04" target="_blank" rel="noopener">
+          <select name="client_reference_id" aria-label="Taglia: Felpa con cappuccio Debut" required>
+            <option value="">Scegli la taglia</option>
+            <option value="felpa-S">S</option><option value="felpa-M">M</option><option value="felpa-L">L</option><option value="felpa-XL">XL</option>
+          </select>
+          <button type="submit" class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Acquista ora</button>
+          <button type="submit" class="btn btn-secondario">Aggiungi al carrello</button>
+        </form>
+      </li>
+
+      <li class="prodotto" data-id="vinile" data-prezzo="30" data-avviso="Vinile Limitato aggiunto al carrello">
+        <div class="cornice"><div class="immagine" role="img" aria-label="Vinile in edizione limitata (segnaposto)">Immagine</div><span class="etichetta etichetta-nera">LIMITED</span></div>
+        <h2>Vinile in edizione limitata</h2>
+        <p class="prezzo">30 $</p>
+        <p class="descrizione" hidden>Descrizione del prodotto in arrivo.</p>
+        <form class="acquisto" action="https://buy.stripe.com/test_eVq4gAewYaoA1mIfsteME03" target="_blank" rel="noopener">
+          <button type="submit" class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Acquista ora</button>
+          <button type="submit" class="btn btn-secondario">Aggiungi al carrello</button>
+        </form>
+      </li>
+
+      <li class="prodotto" data-id="poster" data-prezzo="20" data-avviso="Poster Album aggiunto al carrello">
+        <div class="cornice"><div class="immagine" role="img" aria-label="Poster con la copertina dell'album (segnaposto)">Immagine</div></div>
+        <h2>Poster con la copertina dell’album</h2>
+        <p class="prezzo">20 $</p>
+        <p class="descrizione" hidden>Descrizione del prodotto in arrivo.</p>
+        <form class="acquisto" action="https://buy.stripe.com/test_bJe4gAgF69kw7L62FHeME02" target="_blank" rel="noopener">
+          <button type="submit" class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Acquista ora</button>
+          <button type="submit" class="btn btn-secondario">Aggiungi al carrello</button>
+        </form>
+      </li>
+
+      <li class="prodotto" data-id="cappellino" data-prezzo="25" data-avviso="Cappellino Classico aggiunto al carrello">
+        <div class="cornice"><div class="immagine" role="img" aria-label="Cappellino classico da papà (segnaposto)">Immagine</div></div>
+        <h2>Cappellino classico da papà</h2>
+        <p class="prezzo">25 $</p>
+        <p class="descrizione" hidden>Descrizione del prodotto in arrivo.</p>
+        <form class="acquisto" action="https://buy.stripe.com/test_aFadRabkMaoAd5q5RTeME01" target="_blank" rel="noopener">
+          <select aria-label="Taglia: Cappellino classico da papà">
+            <option>Taglia unica</option>
+          </select>
+          <button type="submit" class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Acquista ora</button>
+          <button type="submit" class="btn btn-secondario">Aggiungi al carrello</button>
+        </form>
+      </li>
+    </ul>
+  </main>
+
+  <dialog class="anteprima" id="anteprima" aria-labelledby="anteprima-nome">
+    <div class="anteprima-corpo">
+      <div class="anteprima-foto" id="anteprima-foto"></div>
+      <div class="anteprima-info">
+        <h2 id="anteprima-nome"></h2>
+        <p id="anteprima-descrizione"></p>
+        <p class="prezzo" id="anteprima-prezzo"></p>
+        <div id="anteprima-acquisto"></div>
+      </div>
+    </div>
+    <button type="button" class="chiudi" id="anteprima-chiudi" autofocus aria-label="Chiudi l'anteprima">&times;</button>
+  </dialog>
+
+  <div class="notifica" id="notifica" role="status"></div>
+
+  <div class="sfondo" id="sfondo"></div>
+
+  <aside class="carrello" id="carrello" role="dialog" aria-modal="true" aria-labelledby="titolo-carrello">
+    <div class="testata">
+      <h2 id="titolo-carrello">Il tuo carrello</h2>
+      <button type="button" class="chiudi" id="chiudi" aria-label="Chiudi il carrello">&times;</button>
+    </div>
+
+    <div class="contenuto">
+      <div class="vuoto" id="vuoto">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        <p>Il tuo carrello è vuoto</p>
+        <button type="button" class="btn" id="sfoglia">Sfoglia il merch</button>
+      </div>
+      <ul class="articoli" id="articoli"></ul>
+    </div>
+
+    <div class="piede">
+      <p class="riga subtotale" aria-live="polite"><span>Subtotale</span><span id="subtotale"></span></p>
+      <button type="button" class="btn" id="cassa">Vai alla cassa</button>
+      <p class="avviso" id="avviso" role="status"></p>
+    </div>
+  </aside>
+
+  <template id="modello-articolo">
+    <li class="articolo">
+      <h3></h3>
+      <p class="taglia"></p>
+      <div class="riga">
+        <div class="quantita">
+          <button type="button" data-azione="meno">&minus;</button>
+          <span></span>
+          <button type="button" data-azione="piu">+</button>
+        </div>
+        <p><span class="unitario"></span> <small>cad.</small></p>
+      </div>
+      <div class="riga">
+        <button type="button" class="rimuovi" data-azione="rimuovi">Rimuovi</button>
+      </div>
+    </li>
+  </template>
+
+  <script>
+    const CHIAVE = 'diana-carrello';
+    const $ = (id) => document.getElementById(id);
+    const dollari = (n) => `${n} $`;
+
+    // Il catalogo si legge dalle schede: nome e prezzo si modificano solo nell'HTML
+    const catalogo = new Map([...document.querySelectorAll('.prodotto')].map((p) => [
+      p.dataset.id,
+      { nome: p.querySelector('h2').textContent, prezzo: Number(p.dataset.prezzo) }
+    ]));
+
+    // Il carrello resta salvato nel browser anche cambiando pagina
+    function carica() {
+      try {
+        const dati = JSON.parse(localStorage.getItem(CHIAVE));
+        return dati.filter((v) => catalogo.has(v.id) && Number.isInteger(v.quantita) && v.quantita > 0);
+      } catch {
+        return [];
+      }
+    }
+
+    function salva() {
+      try { localStorage.setItem(CHIAVE, JSON.stringify(carrello)); } catch {}
+    }
+
+    let carrello = carica();
+    let ultimoFocus = null;
+
+    function disegna() {
+      const righe = carrello.map((voce, indice) => {
+        const prodotto = catalogo.get(voce.id);
+        const li = $('modello-articolo').content.firstElementChild.cloneNode(true);
+        li.dataset.indice = indice;
+        li.querySelector('h3').textContent = prodotto.nome;
+
+        const taglia = li.querySelector('.taglia');
+        taglia.hidden = !voce.taglia;
+        taglia.textContent = voce.taglia === 'Taglia unica' ? voce.taglia : `Taglia: ${voce.taglia}`;
+
+        li.querySelector('.quantita span').textContent = voce.quantita;
+        li.querySelector('.unitario').textContent = dollari(prodotto.prezzo);
+
+        const meno = li.querySelector('[data-azione="meno"]');
+        meno.disabled = voce.quantita === 1;
+        meno.setAttribute('aria-label', `Diminuisci quantità: ${prodotto.nome}`);
+        li.querySelector('[data-azione="piu"]').setAttribute('aria-label', `Aumenta quantità: ${prodotto.nome}`);
+        return li;
+      });
+      $('articoli').replaceChildren(...righe);
+
+      const pezzi = carrello.reduce((t, v) => t + v.quantita, 0);
+      const totale = carrello.reduce((t, v) => t + v.quantita * catalogo.get(v.id).prezzo, 0);
+
+      $('badge').textContent = pezzi;
+      $('badge').hidden = pezzi === 0;
+      $('apri').setAttribute('aria-label', `Apri il carrello, articoli: ${pezzi}`);
+      $('subtotale').textContent = dollari(totale);
+      $('vuoto').hidden = pezzi > 0;
+      $('cassa').disabled = pezzi === 0;
+      $('avviso').textContent = '';
+    }
+
+    function aggiorna() {
+      salva();
+      disegna();
+    }
+
+    function apri(daElemento) {
+      ultimoFocus = daElemento;
+      document.body.classList.add('carrello-aperto');
+      $('apri').setAttribute('aria-expanded', 'true');
+      // il resto della pagina non è raggiungibile mentre il pannello è aperto
+      document.querySelectorAll('header, main').forEach((el) => el.inert = true);
+      $('chiudi').focus();
+    }
+
+    function chiudi() {
+      document.body.classList.remove('carrello-aperto');
+      $('apri').setAttribute('aria-expanded', 'false');
+      document.querySelectorAll('header, main').forEach((el) => el.inert = false);
+      ultimoFocus?.focus({ preventScroll: true });
+    }
+
+    let timerNotifica;
+
+    function notifica(testo) {
+      $('notifica').textContent = `✓ ${testo}`;
+      $('notifica').classList.add('visibile');
+      clearTimeout(timerNotifica); // con più aggiunte di fila i 2 secondi ripartono
+      timerNotifica = setTimeout(() => $('notifica').classList.remove('visibile'), 2000);
+
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        $('badge').animate(
+          [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.35)', opacity: 0.3 }, { transform: 'scale(1)', opacity: 1 }],
+          { duration: 350, iterations: 2 }
+        );
+      }
+    }
+
+    document.querySelectorAll('.acquisto').forEach((form) => {
+      form.addEventListener('submit', (evento) => {
+        // "Acquista ora" invia il form al Payment Link; qui si gestisce solo il carrello
+        if (!evento.submitter?.classList.contains('btn-secondario')) return;
+        evento.preventDefault(); // la taglia obbligatoria è già controllata dal browser
+        const id = form.closest('.prodotto').dataset.id;
+        const taglia = (form.querySelector('select')?.value ?? '').replace(`${id}-`, '');
+        const voce = carrello.find((v) => v.id === id && v.taglia === taglia);
+
+        if (voce) voce.quantita += 1;
+        else carrello.push({ id, taglia, quantita: 1 });
+
+        aggiorna();
+        notifica(form.closest('.prodotto').dataset.avviso);
+      });
+    });
+
+    // Anteprima rapida: si riempie con i contenuti della scheda cliccata
+    function anteprima(scheda) {
+      $('anteprima-foto').replaceChildren(...[...scheda.querySelector('.cornice').children].map((el) => el.cloneNode(true)));
+      $('anteprima-nome').textContent = scheda.querySelector('h2').textContent;
+      $('anteprima-descrizione').textContent = scheda.querySelector('.descrizione').textContent;
+      $('anteprima-prezzo').textContent = scheda.querySelector('.prezzo').textContent;
+
+      // il form copiato apre lo stesso Payment Link; qui serve solo "Acquista ora"
+      const originale = scheda.querySelector('.acquisto');
+      const form = originale.cloneNode(true);
+      form.querySelector('.btn-secondario').remove();
+      const taglia = form.querySelector('select');
+      if (taglia) taglia.value = originale.querySelector('select').value;
+      $('anteprima-acquisto').replaceChildren(form);
+
+      $('anteprima').showModal();
+    }
+
+    document.querySelectorAll('.prodotto').forEach((scheda) => {
+      const cornice = scheda.querySelector('.cornice');
+      cornice.setAttribute('role', 'button');
+      cornice.setAttribute('aria-label', `Anteprima rapida: ${scheda.querySelector('h2').textContent}`);
+      cornice.tabIndex = 0;
+      cornice.addEventListener('click', () => anteprima(scheda));
+      cornice.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        anteprima(scheda);
+      });
+    });
+
+    $('anteprima-chiudi').addEventListener('click', () => $('anteprima').close());
+    // un clic sullo sfondo sfocato chiude la finestra
+    $('anteprima').addEventListener('click', (e) => {
+      if (e.target === $('anteprima')) $('anteprima').close();
+    });
+
+    $('articoli').addEventListener('click', (evento) => {
+      const azione = evento.target.dataset.azione;
+      if (!azione) return;
+      const indice = Number(evento.target.closest('.articolo').dataset.indice);
+
+      if (azione === 'piu') carrello[indice].quantita += 1;
+      if (azione === 'meno') carrello[indice].quantita -= 1;
+      if (azione === 'rimuovi') carrello.splice(indice, 1);
+      aggiorna();
+
+      // La lista è stata ridisegnata: riporta il focus dove era
+      const riga = $('articoli').children[indice];
+      const pulsante = riga?.querySelector(`[data-azione="${azione}"]:not(:disabled)`);
+      (azione !== 'rimuovi' && pulsante || $('chiudi')).focus();
+    });
+
+    $('apri').addEventListener('click', () => apri($('apri')));
+    $('chiudi').addEventListener('click', chiudi);
+    $('sfoglia').addEventListener('click', () => {
+      chiudi();
+      const calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      $('prodotti').focus({ preventScroll: true });
+      $('prodotti').scrollIntoView({ behavior: calmo ? 'auto' : 'smooth' });
+    });
+    $('sfondo').addEventListener('click', chiudi);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.body.classList.contains('carrello-aperto')) chiudi();
+    });
+
+    // La funzione sul server crea la sessione Stripe Checkout; i prezzi li decide lei
+    $('cassa').addEventListener('click', async () => {
+      $('cassa').disabled = true;
+      $('avviso').textContent = 'Ti portiamo al pagamento…';
+      try {
+        const risposta = await fetch('/api/checkout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ articoli: carrello })
+        });
+        const { url } = await risposta.json();
+        if (!risposta.ok || !url) throw new Error();
+        location.href = url;
+      } catch {
+        $('cassa').disabled = false;
+        $('avviso').textContent = 'Pagamento non disponibile. Riprova tra poco.';
+      }
+    });
+
+    // Tornando indietro da Stripe (o dopo l'ordine) il carrello va riletto
+    window.addEventListener('pageshow', () => {
+      carrello = carica();
+      disegna();
+    });
+
+    disegna();
+  </script>
+</body>
+</html>

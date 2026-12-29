@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Ordine confermato — DIANA</title>
+  <style>
+    :root {
+      --bianco: #FFFFFF;
+      --nero: #1A1A1A;
+      --blu: #3B82F6;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 48px 24px;
+      background: var(--bianco);
+      color: var(--nero);
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .spunta {
+      width: 112px;
+      height: 112px;
+      margin-bottom: 32px;
+      fill: none;
+      stroke: var(--blu);
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    h1 {
+      margin-bottom: 16px;
+      font-size: clamp(1.75rem, 7vw, 3rem);
+      font-weight: 900;
+      line-height: 1.1;
+      text-transform: uppercase;
+    }
+
+    p {
+      max-width: 32ch;
+      margin: 0 auto 40px;
+      font-size: 1.15rem;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 14px 40px;
+      background: var(--blu);
+      color: var(--bianco);
+      border-radius: 999px;
+      font-size: 1.2rem; /* testo grande e grassetto: resta leggibile sul blu */
+      font-weight: 700;
+      text-decoration: none;
+      transition: box-shadow 0.2s;
+    }
+
+    .btn:hover { box-shadow: 0 8px 20px rgba(59, 130, 246, 0.35); }
+    .btn:focus-visible { outline: 3px solid var(--blu); outline-offset: 3px; }
+
+    .coriandolo {
+      position: fixed;
+      top: -16px;
+      width: 7px;
+      height: 12px;
+      border-radius: 2px;
+      pointer-events: none;
+    }
+
+    .coriandoli {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <main>
+    <svg class="spunta" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="46"/>
+      <path d="M30 52l14 14 27-30"/>
+    </svg>
+    <h1>Ordine confermato!</h1>
+    <p>Grazie per aver sostenuto Diana. Il tuo ordine è in arrivo.</p>
+    <a class="btn" href="index.html">Torna al sito</a>
+  </main>
+
+  <div class="coriandoli" aria-hidden="true"></div>
+
+  <script>
+    // Il carrello si svuota solo se l'ordine arriva dal carrello, non da "Acquista ora"
+    if (new URLSearchParams(location.search).get('da') === 'carrello') {
+      try { localStorage.removeItem('diana-carrello'); } catch {}
+    }
+
+    // Coriandoli: una sola pioggia leggera, saltata se l'utente preferisce meno movimento
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const contenitore = document.querySelector('.coriandoli');
+      const colori = ['#3B82F6', '#93C5FD', '#1A1A1A', '#D4D4D4'];
+      const caso = (min, max) => min + Math.random() * (max - min);
+
+      for (let i = 0; i < 60; i++) {
+        const pezzo = document.createElement('span');
+        pezzo.className = 'coriandolo';
+        pezzo.style.left = `${caso(0, 100)}%`;
+        pezzo.style.background = colori[i % colori.length];
+        contenitore.append(pezzo);
+
+        pezzo.animate(
+          [
+            { transform: 'translate(0, 0) rotate(0deg)', opacity: 0.9 },
+            { transform: `translate(${caso(-80, 80)}px, 105vh) rotate(${caso(-540, 540)}deg)`, opacity: 0 }
+          ],
+          { duration: caso(2500, 4500), delay: caso(0, 1200), easing: 'cubic-bezier(0.3, 0.2, 0.7, 1)', fill: 'backwards' }
+        ).onfinish = () => pezzo.remove();
+      }
+    }
+  </script>
+</body>
+</html>

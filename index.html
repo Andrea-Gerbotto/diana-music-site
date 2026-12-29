@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sito ufficiale di Diana, artista R&amp;B: musica, merchandising e tour.">
+  <title>DIANA — Sito ufficiale</title>
+  <style>
+    :root {
+      --bianco: #FFFFFF;
+      --nero: #1A1A1A;
+      --blu: #3B82F6;
+      --linea: rgba(26, 26, 26, 0.12);
+      --tenue: rgba(26, 26, 26, 0.04);
+      --nav-h: 64px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bianco);
+      color: var(--nero);
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    :focus-visible { outline: 3px solid var(--blu); outline-offset: 3px; }
+
+    /* Navigazione fissa */
+    header {
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 10;
+      height: var(--nav-h);
+      background: var(--bianco);
+      border-bottom: 1px solid var(--linea);
+    }
+
+    nav ul {
+      height: var(--nav-h);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: clamp(16px, 5vw, 56px);
+      list-style: none;
+      padding: 0 12px;
+    }
+
+    nav a {
+      display: block;
+      padding: 10px 0;
+      font-size: clamp(0.7rem, 2.8vw, 0.85rem);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    nav a:hover { color: var(--blu); }
+
+    section {
+      scroll-margin-top: var(--nav-h);
+      padding: clamp(64px, 10vw, 120px) 24px;
+      border-bottom: 1px solid var(--linea);
+      text-align: center;
+    }
+
+    h2 {
+      font-size: clamp(1.75rem, 5vw, 2.75rem);
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+
+    .etichetta {
+      margin-bottom: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    /* Hero */
+    .hero {
+      min-height: 80vh;
+      min-height: 80svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding-top: calc(var(--nav-h) + 48px);
+    }
+
+    h1 {
+      position: relative;
+      font-size: clamp(72px, 22vw, 260px);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      padding-bottom: 0.12em;
+    }
+
+    h1::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: clamp(6px, 1.2vw, 14px);
+      background: linear-gradient(90deg, var(--blu), #93C5FD, #1D4ED8, var(--blu));
+      background-size: 300% 100%;
+      transform-origin: left;
+      animation:
+        disegna 1s ease-out both,
+        scorri 4s linear infinite;
+    }
+
+    @keyframes disegna { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    @keyframes scorri { from { background-position: 0% 0; } to { background-position: -300% 0; } }
+
+    .hero p {
+      margin-top: 24px;
+      font-size: 0.9rem;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+    }
+
+    /* Segnaposto immagini */
+    .segnaposto {
+      width: min(300px, 100%);
+      aspect-ratio: 1;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: var(--tenue);
+      border: 1px dashed rgba(26, 26, 26, 0.3);
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .blocco {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: clamp(32px, 6vw, 64px);
+      margin-top: 48px;
+    }
+
+    /* Pulsanti */
+    .btn {
+      display: inline-block;
+      padding: 14px 36px;
+      background: var(--blu);
+      color: var(--bianco);
+      border: 2px solid var(--blu);
+      border-radius: 999px;
+      font: inherit;
+      font-size: 1.2rem; /* testo grande e grassetto: resta leggibile sul blu */
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(59, 130, 246, 0.35);
+    }
+
+    .play {
+      width: 88px;
+      height: 88px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .play svg { width: 36px; height: 36px; fill: currentColor; }
+    .play .icona-pausa,
+    .play[aria-pressed="true"] .icona-play { display: none; }
+    .play[aria-pressed="true"] .icona-pausa { display: block; }
+
+    .stato {
+      min-height: 1.5em;
+      margin-top: 24px;
+      font-size: 0.9rem;
+    }
+
+    /* Merchandising */
+    .dettagli { text-align: left; }
+    .dettagli h3 { font-size: 1.6rem; }
+    .prezzo { margin: 8px 0 24px; font-size: 1.4rem; }
+
+    /* Mailing list */
+    .intro { max-width: 460px; margin: 16px auto 0; }
+
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      max-width: 520px;
+      margin: 32px auto 0;
+    }
+
+    input[type="email"] {
+      flex: 1 1 240px;
+      min-width: 0;
+      padding: 14px 24px;
+      font: inherit;
+      color: var(--nero);
+      background: var(--bianco);
+      border: 2px solid var(--linea);
+      border-radius: 999px;
+    }
+
+    input[type="email"]:focus { border-color: var(--blu); }
+
+    form .btn { flex: 1 0 auto; }
+
+    .conferma { font-weight: 700; color: var(--nero); }
+
+    footer {
+      padding: 32px 24px;
+      text-align: center;
+      font-size: 0.8rem;
+    }
+
+    .solo-lettori {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 600px) {
+      .dettagli { text-align: center; width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      h1::after { animation: none; }
+      .btn { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <nav aria-label="Navigazione principale">
+      <ul>
+        <li><a href="#home">Home</a></li>
+        <li><a href="#musica">Musica</a></li>
+        <li><a href="#merchandising">Merchandising</a></li>
+        <li><a href="tour.html">Tour</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <h1>Diana</h1>
+      <p>R&amp;B</p>
+    </section>
+
+    <section id="musica" aria-labelledby="titolo-singolo">
+      <p class="etichetta">Singolo in evidenza</p>
+      <h2 id="titolo-singolo">Titolo del singolo</h2>
+
+      <div class="blocco">
+        <div class="segnaposto" role="img" aria-label="Copertina dell'album (segnaposto)">Copertina album</div>
+
+        <button type="button" class="btn play" id="play" aria-pressed="false" aria-label="Riproduci il singolo">
+          <svg class="icona-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          <svg class="icona-pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+        </button>
+      </div>
+
+      <p class="stato" id="stato-audio" aria-live="polite"></p>
+    </section>
+
+    <section id="merchandising" aria-labelledby="titolo-merch">
+      <p class="etichetta">Merchandising</p>
+      <h2 id="titolo-merch">In evidenza</h2>
+
+      <article class="blocco">
+        <div class="segnaposto" role="img" aria-label="Foto della felpa con cappuccio (segnaposto)">Immagine felpa</div>
+
+        <div class="dettagli">
+          <h3>Felpa con cappuccio “Debut”</h3>
+          <p class="prezzo">65 $</p>
+          <a class="btn" href="merch.html">Acquista ora</a>
+        </div>
+      </article>
+    </section>
+
+    <section id="newsletter" aria-labelledby="titolo-newsletter">
+      <p class="etichetta">Tour &amp; novità</p>
+      <h2 id="titolo-newsletter">Entra nella mailing list</h2>
+      <p class="intro">Ricevi in anteprima le date del tour, le nuove uscite e il merchandising.</p>
+
+      <form id="iscrizione">
+        <label class="solo-lettori" for="email">Indirizzo e-mail</label>
+        <input type="email" id="email" name="email" placeholder="La tua e-mail" autocomplete="email" required>
+        <button type="submit" class="btn">Iscriviti</button>
+      </form>
+
+      <p class="stato conferma" id="conferma" role="status"></p>
+    </section>
+  </main>
+
+  <footer>&copy; <span id="anno">2026</span> DIANA</footer>
+
+  <script>
+    document.getElementById('anno').textContent = new Date().getFullYear();
+
+    // Riproduzione: per ora solo visiva, non c'è ancora un file audio
+    const play = document.getElementById('play');
+    const statoAudio = document.getElementById('stato-audio');
+
+    play.addEventListener('click', () => {
+      const attivo = play.getAttribute('aria-pressed') !== 'true';
+      play.setAttribute('aria-pressed', attivo);
+      statoAudio.textContent = attivo ? 'Anteprima audio in arrivo.' : '';
+    });
+
+    // Mailing list: solo front-end, nessun dato viene inviato o salvato
+    const form = document.getElementById('iscrizione');
+    const conferma = document.getElementById('conferma');
+
+    form.addEventListener('submit', (evento) => {
+      evento.preventDefault(); // il browser ha già validato l'e-mail
+      conferma.textContent = 'Grazie! La tua iscrizione è confermata.';
+      form.reset();
+    });
+
+    form.addEventListener('input', () => { conferma.textContent = ''; });
+  </script>
+</body>
+</html>
